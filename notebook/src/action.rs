@@ -1,0 +1,38 @@
+//! 菜单、按钮和快捷键共用的命令集合。
+
+/// 记事本支持的全部命令。
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Action {
+    NewTab,
+    NewWindow,
+    NextTab,
+    PrevTab,
+    Open,
+    Save,
+    SaveAs,
+    PageSetup,
+    Print,
+    CloseTab,
+    CloseWindow,
+    Exit,
+    Undo,
+    Redo,
+    Cut,
+    Copy,
+    Paste,
+    Delete,
+    Find,
+    FindNext,
+    FindPrev,
+    Replace,
+    Goto,
+    SelectAll,
+    TimeDate,
+    ZoomIn,
+    ZoomOut,
+    ZoomReset,
+    ToggleWordWrap,
+    ToggleStatusBar,
+    Font,
+    Settings,
+}
