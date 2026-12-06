@@ -92,7 +92,6 @@ pub fn show(
         let is_active = index == active;
         let id = Id::unique(("tab", index));
         let response = ui.interact(r, id, Sense::click());
-        let mut close_clicked = false;
 
         let radius = CornerRadius {
             nw: 8,
@@ -138,25 +137,26 @@ pub fn show(
         );
         ui.painter().galley(text_pos, galley, text_color);
 
-        let show_close = is_active || response.hovered() || !tab.modified;
-        if tab.modified && !response.hovered() {
+        // 关闭按钮的交互区域必须每帧都注册：未保存的标签在悬停时
+        // 会从圆点变成关闭按钮，如果只在悬停时注册，指针移到按钮上后
+        // 父标签失去悬停、按钮又变回圆点，按下和松开就落不到同一个控件上。
+        let close_response = ui.interact(close_rect, Id::unique(("tab_close", index)), Sense::click());
+        let hover_close = close_response.hovered();
+        if tab.modified && !response.hovered() && !hover_close {
             icons::dot(
                 ui.painter(),
                 pos2(close_rect.center().x, close_rect.center().y),
                 3.2,
                 palette.text_weak,
             );
-        } else if show_close {
-            let close_response =
-                ui.interact(close_rect, Id::unique(("tab_close", index)), Sense::click());
-            if close_response.hovered() {
+        } else {
+            if hover_close {
                 ui.painter()
                     .rect_filled(close_rect, CornerRadius::same(4), palette.hover);
             }
             icons::close(ui.painter(), close_rect, palette.text_weak, 1.2);
-            close_clicked = close_response.clicked();
         }
-        if close_clicked {
+        if close_response.clicked() {
             out.close_tab = Some(index);
         } else if response.clicked() {
             out.activate = Some(index);
